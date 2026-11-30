@@ -106,6 +106,10 @@ print()
 # Reason: Compute total order revenue and calendar month/quarter for trend and segment analysis.
 df["revenue"] = df["ticket_price"] * df["tickets"].round(2)
 df["month"] = df["purchase_date"].dt.month
+df["estimated_event_date"] = df["purchase_date"] + pd.to_timedelta(
+    df["days_before_event"], unit="D"
+)
+
 
 print("-- 4. DESCRIPTIVE SUMMARY ----------")
 print()
@@ -142,10 +146,6 @@ print(
     df.groupby("sales_channel", dropna=False)[["revenue", "tickets"]]
     .sum()
     .sort_values(by="revenue", ascending=False)
-)
-
-df["estimated_event_date"] = df["purchase_date"] + pd.to_timedelta(
-    df["days_before_event"], unit="D"
 )
 
 print("\nTickets and revenue by event_type:")
