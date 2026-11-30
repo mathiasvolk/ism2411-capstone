@@ -73,17 +73,16 @@ df["purchase_date"] = pd.to_datetime(df["purchase_date"], format="mixed", errors
 print("Invalid dates:", df["purchase_date"].isna().sum())
 
 #Corrects Ticket Price formatting issues, removing commas and dollar signs. Then converts to float. 
-#Reason: This allows this data to be used as a numerical value in the future.
+# Reason: Strip currency symbols and commas, then convert ticket prices to numeric floats cleanly.
 
-df["ticket_price"] = (
+df["ticket_price"] = pd.to_numeric(
     df["ticket_price"]
     .astype(str)
     .str.replace("$", "", regex=False)
-    .str.replace(",","", regex=False)
-    .astype(float)
-    errors = "coerce",
-    )
-
+    .str.replace(",", "", regex=False)
+    .str.strip(),
+    errors="coerce",
+)
 #Remove Ticket Sales of 9,999 and 0.
 #Reason: Ticket sales of 9,999 are placeholders, 0 is not possible.
 df = df[df["tickets"] != 9999]
@@ -104,14 +103,12 @@ df["event_type"] = (
 )
 
 
-#temp save to be able to look at data
-
+# Reason: Save a temporary cleaned CSV to inspect output and verify saved dtypes.
 df.to_csv("data/clean_ticket_sales.csv", index=False)
 
 df_check = pd.read_csv("data/clean_ticket_sales.csv")
 print(df_check.info())
 
-df_check = pd.read_csv("data/clean_ticket_sales.csv", parse_dates=["order_date"])
-print(df_check.info())
-
+df_check_dates = pd.read_csv("data/clean_ticket_sales.csv", parse_dates=["purchase_date"])
+print(df_check_dates.info())
 
