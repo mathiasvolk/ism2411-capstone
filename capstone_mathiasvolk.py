@@ -24,7 +24,7 @@ DATA_FILE = "data/capstone_ticket_sales.csv" #Filename
 df = pd.read_csv(DATA_FILE)
 pd.set_option("display.float_format", "{:,.2f}".format)
 
-"""print("Raw Shape:", df.shape)
+print("Raw Shape:", df.shape)
 print("\nFirst 5 Rows:")
 print(df.head())
 
@@ -43,7 +43,7 @@ for col in df.select_dtypes(include="object").columns:
 
 print("Exact duplicates:", df.duplicated().sum())
 
-print(sorted(df["Event Type"].dropna().str.split().str.join(" ").str.lower().unique()))"""
+print(sorted(df["Event Type"].dropna().str.split().str.join(" ").str.lower().unique()))
 
 
 print("-- 2. CLEAN ----------")
@@ -107,12 +107,6 @@ print()
 df["revenue"] = df["ticket_price"] * df["tickets"]
 df["month"] = df["purchase_date"].dt.month
 df["quarter"] = df["purchase_date"].dt.quarter
-df["booking_window"] = pd.cut(
-    df["days_before_event"],
-    bins=[-float("inf"), 7, 30, 90, float("inf")],
-    labels=["Last-Minute (0-7d)", "Short-Term (8-30d)", "Advance (31-90d)", "Early (90+d)"],
-)
-
 
 print("-- 4. DESCRIPTIVE SUMMARY ----------")
 print()
