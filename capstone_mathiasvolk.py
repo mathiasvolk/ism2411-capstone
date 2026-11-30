@@ -104,9 +104,8 @@ print("-- 3. DERIVED COLUMNS ----------")
 print()
 
 # Reason: Compute total order revenue and calendar month/quarter for trend and segment analysis.
-df["revenue"] = df["ticket_price"] * df["tickets"]
+df["revenue"] = df["ticket_price"] * df["tickets"].round(2)
 df["month"] = df["purchase_date"].dt.month
-df["quarter"] = df["purchase_date"].dt.quarter
 
 print("-- 4. DESCRIPTIVE SUMMARY ----------")
 print()
