@@ -7,6 +7,7 @@ Business Questions:
   1. [Your question 1]
   2. [Your question 2]
   3. [Your question 3]
+  4. [Question]
 
 AI Disclosure: [What, if anything, you used AI for]
 """
@@ -23,7 +24,7 @@ DATA_FILE = "data/capstone_ticket_sales.csv" #Filename
 df = pd.read_csv(DATA_FILE)
 pd.set_option("display.float_format", "{:,.2f}".format)
 
-print("Raw Shape:", df.shape)
+"""print("Raw Shape:", df.shape)
 print("\nFirst 5 Rows:")
 print(df.head())
 
@@ -42,15 +43,9 @@ for col in df.select_dtypes(include="object").columns:
 
 print("Exact duplicates:", df.duplicated().sum())
 
-print(sorted(df["Event Type"].dropna().str.split().str.join(" ").str.lower().unique()))
+print(sorted(df["Event Type"].dropna().str.split().str.join(" ").str.lower().unique()))"""
 
-"""
---- Pre Clean Observations ---
 
-5. Missing 36 Purchase Date, 103 Sales Channel, 110 Days Before event - none are major. 
-6. Max ticket sale of 9,999 needs to be removed - this is a placeholder. Also look at ticket sales of 0. 
-13. Value counts for ticket price should be looked at. look at - signs (possible refund.)
-"""
 print("-- 2. CLEAN ----------")
 print()
 
@@ -85,8 +80,10 @@ df["ticket_price"] = pd.to_numeric(
 )
 #Remove Ticket Sales of 9,999 and 0.
 #Reason: Ticket sales of 9,999 are placeholders, 0 is not possible.
+#Remove all ticket prices of less than 0.
+#Reason: Analysis focuses on positive sales demand and revenue trends rather than refund behavior. 
 df = df[df["tickets"] != 9999]
-df = df[df["tickets"] != 0]
+df = df[(df["tickets"] > 0) & (df["ticket_price"] > 0)]
 
 #Standardize Event Typing
 #Reason: Standardize event_type spacing and misspellings (such as "Concrt") into consistent categories.
@@ -99,16 +96,72 @@ df["event_type"] = (
     .replace({
         "Concrt" : "Concert",
         "Conc" : "Concert", 
+        "Family  Show": "Family Show"
     })
 )
 
+print("-- 3. DERIVED COLUMNS ----------")
+print()
+
+# Reason: Compute total order revenue and calendar month/quarter for trend and segment analysis.
+df["revenue"] = df["ticket_price"] * df["tickets"]
+df["month"] = df["purchase_date"].dt.month
+df["quarter"] = df["purchase_date"].dt.quarter
+df["booking_window"] = pd.cut(
+    df["days_before_event"],
+    bins=[-float("inf"), 7, 30, 90, float("inf")],
+    labels=["Last-Minute (0-7d)", "Short-Term (8-30d)", "Advance (31-90d)", "Early (90+d)"],
+)
+
+
+print("-- 4. DESCRIPTIVE SUMMARY ----------")
+print()
+
+print("Descriptive Stats (Clean):\n")
+print(df[["tickets", "ticket_price", "revenue", "days_before_event"]].describe())
+
+monthly_summary = (
+    df.groupby("month")
+    .agg(
+        entries=("tickets", "size"),          # number of individual rows/entries
+        tickets_sold=("tickets", "sum"),     # total individual tickets sold
+        revenue=("revenue", "sum"),
+    )
+    .sort_index()
+)
+print("\nEntries and tickets sold by month:")
+print(monthly_summary)
+
+print("\nRevenue and tickets sold by event type:")
+event_summary = (
+    df.groupby("event_type")
+    .agg(
+        revenue=("revenue", "sum"),
+        tickets_sold=("tickets", "sum"),
+        orders=("tickets", "size"),
+    )
+    .sort_values(by="revenue", ascending=False)
+)
+print(event_summary)
+
+print("\nRevenue and tickets by sales channel:")
+print(
+    df.groupby("sales_channel", dropna=False)[["revenue", "tickets"]]
+    .sum()
+    .sort_values(by="revenue", ascending=False)
+)
+
+df["estimated_event_date"] = df["purchase_date"] + pd.to_timedelta(
+    df["days_before_event"], unit="D"
+)
+
+print("\nTickets and revenue by event_type:")
+print(
+    df.groupby("event_type")[["tickets", "revenue"]]
+    .agg(["count", "sum", "mean"])
+)
 
 # Reason: Save a temporary cleaned CSV to inspect output and verify saved dtypes.
-df.to_csv("data/clean_ticket_sales.csv", index=False)
+df.to_csv("data/clean_sales.csv", index=False)
 
-df_check = pd.read_csv("data/clean_ticket_sales.csv")
-print(df_check.info())
-
-df_check_dates = pd.read_csv("data/clean_ticket_sales.csv", parse_dates=["purchase_date"])
-print(df_check_dates.info())
 
