@@ -18,11 +18,26 @@ The purpose of this project is to clean the Dataset, explore the information usi
 
 ## Project Structure
 
-[insert completed project structure here]
+-`data/` - Original & cleaned data files in csv format.
+
+-`charts/` - Charts created during the analysis, pertaining to the business questions. 
+
+-`capstone_mathiasvolk.py` - Python code used to load, clean, and analyze the dataset.
+
+-`report.pdf` - Final written report. 
+
+## Required Packages
+
+- pandas
+- matplotlib
+- seaborn
 
 ## How to Run
 
-[insert HTR here]
+1. Download or Clone this Repository
+2. Make sure the dataset is inside the `data` folder.
+3. Run the command `pip install -r pandas matplotplib seaborn` in order to properly install the required packages.
+4. Run the python script using the `python3 capstone_mathiasvolk.py` command. 
 
 ## Business Questions
 
@@ -34,5 +49,5 @@ The purpose of this project is to clean the Dataset, explore the information usi
 
 ## AI Disclosure 
 
-[insert here]
+Google Gemini AI Was used for minor debugging & syntax help, as well as grammar checks on the business questions & final written analysis. 
 
