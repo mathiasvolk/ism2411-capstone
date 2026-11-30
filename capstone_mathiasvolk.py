@@ -42,7 +42,7 @@ for col in df.select_dtypes(include="object").columns:
 
 print("Exact duplicates:", df.duplicated().sum())
 
-sorted(df["Event Type"].dropna().str.split().str.join(" ").str.lower().unique())
+print(sorted(df["Event Type"].dropna().str.split().str.join(" ").str.lower().unique()))
 
 """
 --- Pre Clean Observations ---
@@ -51,7 +51,7 @@ sorted(df["Event Type"].dropna().str.split().str.join(" ").str.lower().unique())
 6. Max ticket sale of 9,999 needs to be removed - this is a placeholder. Also look at ticket sales of 0. 
 13. Value counts for ticket price should be looked at. look at - signs (possible refund.)
 """
-print("-- .2 CLEAN ----------")
+print("-- 2. CLEAN ----------")
 print()
 
 #Standardize Column Names
