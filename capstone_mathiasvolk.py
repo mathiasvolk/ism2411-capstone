@@ -47,25 +47,71 @@ sorted(df["Event Type"].dropna().str.split().str.join(" ").str.lower().unique())
 """
 --- Pre Clean Observations ---
 
-1. Row Shape (5000, 9) is correct
-2. First 5 rows look correct
-
-3. Purchase date is listed as str, needs to be datetime64
-4. Ticket price is listed as str, needs to be float64
 5. Missing 36 Purchase Date, 103 Sales Channel, 110 Days Before event - none are major. 
-
 6. Max ticket sale of 9,999 needs to be removed - this is a placeholder. Also look at ticket sales of 0. 
-7. Everything else looks to be about right. 
-
-8. Date formats need to be standardized.
-9. Event type formatting need to be standardized. Also look for typos. 
-
-10. Seat Section counts look fine. 
-11. Sales channel counts look fine. 
-12. Value counts for Fan Type look correct. 
-13. Value counts for ticket price should be looked at. Remove $ sign, look at - signs (possible refund.)
-14. 40 exact duplicates, should be removed. 
-
-
+13. Value counts for ticket price should be looked at. look at - signs (possible refund.)
 """
+print("-- .2 CLEAN ----------")
+print()
+
+#Standardize Column Names
+#Reason: Fixes formatting, allows for proper processing. 
+df.columns = df.columns.str.strip().str.lower().str.replace(" ", "_")
+
+#Remove Duplicates
+#Reason: Prevents data from being skewed. 
+df = df.drop_duplicates()
+
+#Make Purchase Date into datetime64 
+#Reason: Allows for proper processing of purchase dates 
+#(as in, by making it into a datetime we can properly use the numbers in future visualizations.) 
+
+#Fix values in other formats for the sake of uniformity and proper processing.
+#Reason: Allows us to count dates that could not be converted, standardize all others.
+
+df["purchase_date"] = pd.to_datetime(df["purchase_date"], format="mixed", errors = "coerce")
+print("Invalid dates:", df["purchase_date"].isna().sum())
+
+#Corrects Ticket Price formatting issues, removing commas and dollar signs. Then converts to float. 
+#Reason: This allows this data to be used as a numerical value in the future.
+
+df["ticket_price"] = (
+    df["ticket_price"]
+    .astype(str)
+    .str.replace("$", "", regex=False)
+    .str.replace(",","", regex=False)
+    .astype(float)
+    errors = "coerce",
+    )
+
+#Remove Ticket Sales of 9,999 and 0.
+#Reason: Ticket sales of 9,999 are placeholders, 0 is not possible.
+df = df[df["tickets"] != 9999]
+df = df[df["tickets"] != 0]
+
+#Standardize Event Typing
+#Reason: Standardize event_type spacing and misspellings (such as "Concrt") into consistent categories.
+
+df["event_type"] = (
+    df["event_type"]
+    .astype("string")
+    .str.strip()
+    .str.title()
+    .replace({
+        "Concrt" : "Concert",
+        "Conc" : "Concert", 
+    })
+)
+
+
+#temp save to be able to look at data
+
+df.to_csv("data/clean_ticket_sales.csv", index=False)
+
+df_check = pd.read_csv("data/clean_ticket_sales.csv")
+print(df_check.info())
+
+df_check = pd.read_csv("data/clean_ticket_sales.csv", parse_dates=["order_date"])
+print(df_check.info())
+
 
