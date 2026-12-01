@@ -135,7 +135,6 @@ print("\nSummary by event type:")
 print(event_summary)
 
 # Q2 baseline: booking lead time and ticket price by seat section
-# Replace 'seat_section' with your exact column name if different
 print("\nLead time and price by seat section:")
 print(
     df.groupby("seat_section", dropna=False)
