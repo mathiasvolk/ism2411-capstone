@@ -4,14 +4,25 @@ Author: Mathias Volk
 Date:   29/11/2026
 
 Business Questions:
-  1. [Your question 1]
-  2. [Your question 2]
-  3. [Your question 3]
-  4. [Question]
+  1. How do average ticket prices compare across event types, 
+  and do higher-priced event types generate more total revenue, or rely more on ticket volume?
 
-AI Disclosure: [What, if anything, you used AI for]
+  2. How does booking time before event vary across seat sections, 
+  and do premium sections book further in advance than standard seating?
+  
+  3. Which events sell the highest ticket volume, and how is this distributed across individual order size?
+
+  4. Which months in 2025 recorded the highest total tickets sold at the lowest average days before the event, 
+  and is this in any way correlated with the basketball and hockey off-season?
+
+AI Disclosure: 
+
+Google Gemini AI Was used for minor debugging & syntax help, 
+as well as grammar checks on the business questions & final written analysis.
+
 """
 
+#Setup - Required Packages
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -20,30 +31,24 @@ import seaborn as sns
 print("-- 1. LOAD ----------")
 print()
 
-DATA_FILE = "data/capstone_ticket_sales.csv" #Filename
+#Pre-Clean Data Report - Highlights issues that need to be adressed.
+
+DATA_FILE = "data/capstone_ticket_sales.csv"  # Filename
 df = pd.read_csv(DATA_FILE)
 pd.set_option("display.float_format", "{:,.2f}".format)
 
 print("Raw Shape:", df.shape)
-print("\nFirst 5 Rows:")
-print(df.head())
-
-print("\nInfo:")
+print("\nFirst 5 Rows:\n", df.head())
+print("\nInfo:",())
 df.info()
+print("\nMissing Values:", df.isnull().sum())
+print("\nNumeric Summary:", df.describe())
+print("\nExact duplicates:", df.duplicated().sum())
+print(sorted(df["Event Type"].dropna().str.split().str.join(" ").str.lower().unique()))
 
-print("\nMissing Values:")
-print(df.isnull().sum())
-
-print("\nNumeric Summary:")
-print(df.describe())
-
-for col in df.select_dtypes(include="object").columns:
+for col in df.select_dtypes(include=["object", "str"]).columns:
     print(f"\nValue Counts for {col}:")
     print(df[col].value_counts(dropna=False))
-
-print("Exact duplicates:", df.duplicated().sum())
-
-print(sorted(df["Event Type"].dropna().str.split().str.join(" ").str.lower().unique()))
 
 
 print("-- 2. CLEAN ----------")
@@ -57,13 +62,12 @@ df.columns = df.columns.str.strip().str.lower().str.replace(" ", "_")
 #Reason: Prevents data from being skewed. 
 df = df.drop_duplicates()
 
-#Make Purchase Date into datetime64 
+#Convert Purchase Date into datetime64 format
 #Reason: Allows for proper processing of purchase dates 
 #(as in, by making it into a datetime we can properly use the numbers in future visualizations.) 
 
 #Fix values in other formats for the sake of uniformity and proper processing.
 #Reason: Allows us to count dates that could not be converted, standardize all others.
-
 df["purchase_date"] = pd.to_datetime(df["purchase_date"], format="mixed", errors = "coerce")
 print("Invalid dates:", df["purchase_date"].isna().sum())
 
@@ -78,16 +82,16 @@ df["ticket_price"] = pd.to_numeric(
     .str.strip(),
     errors="coerce",
 )
+
 #Remove Ticket Sales of 9,999 and 0.
 #Reason: Ticket sales of 9,999 are placeholders, 0 is not possible.
 #Remove all ticket prices of less than 0.
-#Reason: Analysis focuses on positive sales demand and revenue trends rather than refund behavior. 
+#Reason: Analysis focuses on positive sales demand and revenue trends rather than refund behavior. Including refunds would convolute analysis.
 df = df[df["tickets"] != 9999]
 df = df[(df["tickets"] > 0) & (df["ticket_price"] > 0)]
 
 #Standardize Event Typing
 #Reason: Standardize event_type spacing and misspellings (such as "Concrt") into consistent categories.
-
 df["event_type"] = (
     df["event_type"]
     .astype("string")
@@ -106,10 +110,8 @@ print()
 # Reason: Compute total order revenue and calendar month/quarter for trend and segment analysis.
 df["revenue"] = df["ticket_price"] * df["tickets"].round(2)
 df["month"] = df["purchase_date"].dt.month
-df["estimated_event_date"] = df["purchase_date"] + pd.to_timedelta(
-    df["days_before_event"], unit="D"
-)
 
+print("Added Revenue and Month Columns to Cleaned CSV\n")
 
 print("-- 4. DESCRIPTIVE SUMMARY ----------")
 print()
@@ -117,44 +119,50 @@ print()
 print("Descriptive Stats (Clean):\n")
 print(df[["tickets", "ticket_price", "revenue", "days_before_event"]].describe())
 
+# Q1 & Q3 baseline: revenue, volume, average price, and average order size by event type
+event_summary = (
+    df.groupby("event_type", dropna=False)
+    .agg(
+        orders=("tickets", "size"),
+        tickets_sold=("tickets", "sum"),
+        avg_order_size=("tickets", "mean"),
+        avg_ticket_price=("ticket_price", "mean"),
+        revenue=("revenue", "sum"),
+    )
+    .sort_values(by="revenue", ascending=False)
+)
+print("\nSummary by event type:")
+print(event_summary)
+
+# Q2 baseline: booking lead time and ticket price by seat section
+# Replace 'seat_section' with your exact column name if different
+print("\nLead time and price by seat section:")
+print(
+    df.groupby("seat_section", dropna=False)
+    .agg(
+        orders=("tickets", "size"),
+        avg_days_before_event=("days_before_event", "mean"),
+        median_days_before_event=("days_before_event", "median"),
+        avg_ticket_price=("ticket_price", "mean"),
+    )
+    .sort_values(by="avg_days_before_event", ascending=False)
+)
+
+# Q4 baseline: monthly orders, tickets sold, revenue, and average lead time
 monthly_summary = (
     df.groupby("month")
     .agg(
-        entries=("tickets", "size"),          # number of individual rows/entries
-        tickets_sold=("tickets", "sum"),     # total individual tickets sold
+        entries=("tickets", "size"),
+        tickets_sold=("tickets", "sum"),
         revenue=("revenue", "sum"),
+        avg_days_before_event=("days_before_event", "mean"),
     )
     .sort_index()
 )
-print("\nEntries and tickets sold by month:")
+print("\nMonthly summary (volume, revenue, and lead time):")
 print(monthly_summary)
 
-print("\nRevenue and tickets sold by event type:")
-event_summary = (
-    df.groupby("event_type")
-    .agg(
-        revenue=("revenue", "sum"),
-        tickets_sold=("tickets", "sum"),
-        orders=("tickets", "size"),
-    )
-    .sort_values(by="revenue", ascending=False)
-)
-print(event_summary)
-
-print("\nRevenue and tickets by sales channel:")
-print(
-    df.groupby("sales_channel", dropna=False)[["revenue", "tickets"]]
-    .sum()
-    .sort_values(by="revenue", ascending=False)
-)
-
-print("\nTickets and revenue by event_type:")
-print(
-    df.groupby("event_type")[["tickets", "revenue"]]
-    .agg(["count", "sum", "mean"])
-)
-
 # Reason: Save a temporary cleaned CSV to inspect output and verify saved dtypes.
-df.to_csv("data/clean_sales.csv", index=False)
+df.to_csv("data/clean_sales_capstone.csv", index=False)
 
 
