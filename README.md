@@ -34,10 +34,16 @@ The purpose of this project is to clean the Dataset, explore the information usi
 
 ## How to Run
 
-1. Download or Clone this Repository
+1. Download or clone this repository
 2. Make sure the dataset is inside the `data` folder.
-3. Run the command `pip install -r pandas matplotplib seaborn` in order to properly install the required packages.
-4. Run the python script using the `python3 capstone_mathiasvolk.py` command. 
+Install the required packages:
+   ```bash
+   pip install pandas matplotlib seaborn
+   ```
+4. Run the script:
+   ```bash
+   python3 capstone_mathiasvolk.py
+   ``` 
 
 ## Business Questions
 
