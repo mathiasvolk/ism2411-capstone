@@ -4,7 +4,7 @@ Author: Mathias Volk
 Date:   12/02/2026
 
 Business Questions:
-  1. How does average revenue per ticket compare across event types, 
+  1. What is the average revenue per ticket compare across event types, 
   and how does revenue share and ticket volume share shape each category's performance?
 
   2. How does booking time before event vary across seat sections, 
@@ -187,7 +187,7 @@ print("\n--- 5. BUSINESS QUESTION 1 ----------")
 print()
 
 print(
-    "How does average revenue per ticket compare across event types, "
+    "What is the average revenue per ticket compare across event types, "
     "and how does revenue share and ticket volume share shape each category's performance? \n"
     )
 
