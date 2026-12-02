@@ -47,7 +47,7 @@ Install the required packages:
 
 ## Business Questions
 
-1. How does average revenue per ticket compare across event types, and how does revenue share and ticket volume share shape each category's performance?
+1. What is the average revenue per ticket compare across event types, and how does revenue share and ticket volume share shape each category's performance?
 
 2. How does booking time before event vary across seat sections, and do premium sections book further in advance than standard seating?
   
