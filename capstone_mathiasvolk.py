@@ -268,7 +268,7 @@ q2_summary = (
         tickets_sold=("tickets", "sum"),
         avg_dbe=("days_before_event", "mean"),
         median_dbe=("days_before_event", "median"),
-        avg_ticket_price=("ticket_price", "mean"),
+        avg_ticket_price=("ticket_price", "median"),
     )
     .sort_values("tickets_sold", ascending=False)
 )
