@@ -51,7 +51,7 @@ Install the required packages:
 
 2. How does booking time before event vary across seat sections, and do premium sections book further in advance than standard seating?
   
-3. Which months in 2025 recorded the highest total tickets sold at the lowest average days before the event, and is this in any way correlated with the basketball and hockey off-season?
+3. Which months in 2025 recorded the highest average time of booking before the event, and is this in any way correlated with sporting event off seasons?
 
 4. Is there a difference between average ticket price across sales channels, and if so, is there a reason for it?
 
