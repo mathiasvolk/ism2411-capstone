@@ -300,11 +300,11 @@ ax.bar([i - w / 2 for i in x], q2_plot["median_dbe"], w, label="Median Days", co
 ax.set_xticks(x, q2_plot.index)
 ax.set_xlabel("Seat Section")
 ax.set_ylabel("Days Before Event")
-ax.set_title("Booking Lead Time by Seat Section")
+ax.set_title("Booking Time in advance by Seat Section")
 ax.legend()
 
 plt.tight_layout()
-plt.savefig("charts/q2_lead_time_by_section.png", dpi=150, bbox_inches="tight")
+plt.savefig("charts/q2_time_in_advance_by_section.png", dpi=150, bbox_inches="tight")
 plt.close()
 
 '''
