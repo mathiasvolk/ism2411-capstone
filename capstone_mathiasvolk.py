@@ -19,6 +19,8 @@ AI Disclosure:
 
 Google Gemini AI Was used for minor debugging & syntax help, 
 as well as grammar checks on the business questions & final written analysis.
+I used Gemini specifically to help me with the plots, as I did not know how to have 
+2 bars on one axis. 
 
 """
 
@@ -226,8 +228,12 @@ y = range(len(q1_plot))
 h = 0.35
 
 fig, ax = plt.subplots(figsize=(8, 4))
-ax.barh([i - h / 2 for i in y], q1_plot["volume_share_pct"], h, label="Volume Share (%)", color = "#C41E3A")
-ax.barh([i + h / 2 for i in y], q1_plot["revenue_share_pct"], h, label="Revenue Share (%)", color = "#64B7F6")
+volshare_q1 = ax.barh([i - h / 2 for i in y], q1_plot["volume_share_pct"], h, label="Volume Share (%)", color = "#C41E3A")
+revshare_q1 = ax.barh([i + h / 2 for i in y], q1_plot["revenue_share_pct"], h, label="Revenue Share (%)", color = "#64B7F6")
+
+ax.bar_label(volshare_q1, fmt="%.2f%%", padding=3, fontsize=8)
+ax.bar_label(revshare_q1, fmt="%.2f%%", padding=3, fontsize=8)
+ax.set_xlim(0, ax.get_xlim()[1] * 1.12)
 
 ax.set_yticks(y, q1_plot.index)
 ax.set_xlabel("Share (%)")
@@ -293,9 +299,12 @@ x = range(len(q2_plot))
 w = 0.35
 
 fig, ax = plt.subplots(figsize=(8, 4))
-ax.bar([i + w / 2 for i in x], q2_plot["avg_dbe"], w, label="Mean (Avg) Days", color = "#C41E3A")
-ax.bar([i - w / 2 for i in x], q2_plot["median_dbe"], w, label="Median Days", color = "#64B7F6")
+meand_q2 = ax.bar([i + w / 2 for i in x], q2_plot["avg_dbe"], w, label="Mean (Avg) Days", color = "#C41E3A")
+mediand_q2 = ax.bar([i - w / 2 for i in x], q2_plot["median_dbe"], w, label="Median Days", color = "#64B7F6")
 
+ax.bar_label(meand_q2, fmt="%.2f%%", padding=3, fontsize=8)
+ax.bar_label(mediand_q2, fmt="%.2f%%", padding=3, fontsize=8)
+ax.set_ylim(0, ax.get_ylim()[1] * 1.12)
 
 ax.set_xticks(x, q2_plot.index)
 ax.set_xlabel("Seat Section")
@@ -321,7 +330,7 @@ print("\n--- 7. BUSINESS QUESTION 3 ----------")
 print()
 
 print(
-    "Which months in 2025 recorded the highest average time of booking before the event,"
+    "Which months in 2025 recorded the highest average time of booking before the event, "
     "and is this in any way correlated with sporting event off seasons? \n"
 )
 
@@ -403,8 +412,12 @@ x = range(len(q4_plot))
 w = 0.35
 
 fig, ax = plt.subplots(figsize=(8, 4))
-ax.bar([i - w / 2 for i in x], q4_plot["avg_ticket_price"], w, label="Mean Price ($)", color = "#C41E3A")
-ax.bar([i + w / 2 for i in x], q4_plot["median_ticket_price"], w, label="Median Price ($)", color = "#64B7F6")
+meanp_q4 = ax.bar([i - w / 2 for i in x], q4_plot["avg_ticket_price"], w, label="Mean Price ($)", color = "#C41E3A")
+medianp_q4 = ax.bar([i + w / 2 for i in x], q4_plot["median_ticket_price"], w, label="Median Price ($)", color = "#64B7F6")
+
+ax.bar_label(meanp_q4, fmt="%.2f%%", padding=3, fontsize=8)
+ax.bar_label(medianp_q4, fmt="%.2f%%", padding=3, fontsize=8)
+ax.set_ylim(0, ax.get_ylim()[1] * 1.12)
 
 ax.set_xticks(x, q4_plot.index.astype(str))
 ax.set_xlabel("Sales Channel")
