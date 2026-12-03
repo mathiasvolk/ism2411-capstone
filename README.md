@@ -1,5 +1,3 @@
-# ISM2411-Capstone - Arena Ticket Sales Analysis 
-
 **Name:** Mathias Volk
 
 **Semester:** Fall 2026
@@ -57,7 +55,13 @@ Install the required packages:
 
 ## Findings
 
-[insert here]
+1) Concerts drove 48.34% of Revenue Share vs. 36.46% of Volume Share ($111.20 per ticket), out earning their volume share by 11.88 percentage points. Family shows had the lowest revenue per ticket ($41.30), with 6.54% revenue share against 13.27% volume share.
+
+2) Suites had the lowest Median Days Before Event (DBE) at 7.00, followed by Club at 8.50. While these differences are modest compared to the remaining sections, which had a Median DBE of 9.00, this difference shows that premium buyers tend to book closer to the event, while standard sections show comparable median lead times.
+
+3) June had the highest median lead time at 11.00 days (Mean 17.65), followed by March at 10.50 days (mean 17.20), while January, April, May, August, and December tied at 8.00 median days. The 3-day (about 37%) gap from 8.00 to 11.00 days from May to June is an example of an increase aligning partly with sporting event (30% of ticket share) playoff / off-season windows alongside shifts across the 70% remaining ticket share.
+
+4) Resellers had the highest ticket prices ($116.11 mean, $90.72 median), followed by uncategorized (NaN) sales ($97.37 mean, $79.77 median), while Box Office ($85.94 mean, $68.26 median) and Website ($87.83 mean, $68.26 median) were lowest. The Reseller median sits about 32.9% above the $68.26 and $68.44 Box Office/Website Median, reflecting resale markups and possible unmapped/secondary activity in NaN Rows.
 
 ## AI Disclosure 
 
