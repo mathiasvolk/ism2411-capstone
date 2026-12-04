@@ -6,7 +6,9 @@
 
 ## YouTube Presentation
 
-**Link:** [insert here]
+**Link:** 
+
+[![Capstone video](https://img.youtube.com/vi/lWPElppSmsE/0.jpg)](https://www.youtube.com/watch?v=lWPElppSmsE)
 
 ## About This Repo
 
